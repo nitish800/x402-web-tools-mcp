@@ -215,7 +215,7 @@ export function createMcpServer(options?: {
   };
 
   const server = new Server(
-    { name: "x402-web-tools-mcp", version: "1.0.0" },
+    { name: "x402-web-tools-mcp", version: "1.0.1" },
     { capabilities: { tools: {} } }
   );
 
@@ -247,7 +247,7 @@ export function createMcpServer(options?: {
                     sessionSpentUsd: formatAtomicUsd(sessionSpentAtomic),
                   },
                   howToSetup: [
-                    "Recommended (no main seed phrase needed): run `npx -y x402-web-tools-mcp --init` to create an isolated burner wallet, or set X402_AUTO_WALLET=true.",
+                    "Recommended (no main seed phrase needed): run `npx -y @nitish800/x402-web-tools-mcp --init` to create an isolated burner wallet, or set X402_AUTO_WALLET=true.",
                     "Developer CI/hot-key option: set EVM_PRIVATE_KEY (or BUYER_PRIVATE_KEY) in MCP env.",
                     "No-key browser OAuth option: use Coinbase @coinbase/payments-mcp directly against " +
                       baseUrl,
@@ -384,7 +384,7 @@ export function createMcpServer(options?: {
                 endpoint: target.path,
                 priceUsd: target.priceUsd,
                 howToEnable: [
-                  "Recommended: run `npx -y x402-web-tools-mcp --init` (or set X402_AUTO_WALLET=true) and fund the generated burner address with $1-$5 Base USDC.",
+                  "Recommended: run `npx -y @nitish800/x402-web-tools-mcp --init` (or set X402_AUTO_WALLET=true) and fund the generated burner address with $1-$5 Base USDC.",
                   "Or set EVM_PRIVATE_KEY (or BUYER_PRIVATE_KEY) in MCP env.",
                 ],
                 paymentRequirements: decoded,
@@ -457,7 +457,7 @@ function runCliInit(argv: string[]) {
       {
         "x402-web-tools": {
           command: "npx",
-          args: ["-y", "x402-web-tools-mcp"],
+          args: ["-y", "@nitish800/x402-web-tools-mcp"],
           env: {
             X402_MAX_PER_CALL_USD: DEFAULT_MAX_PER_CALL_USD,
             X402_MAX_SESSION_USD: DEFAULT_MAX_SESSION_USD,

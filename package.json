@@ -1,6 +1,7 @@
 {
-  "name": "x402-web-tools-mcp",
-  "version": "1.0.0",
+  "name": "@nitish800/x402-web-tools-mcp",
+  "mcpName": "io.github.nitish800/x402-web-tools-mcp",
+  "version": "1.0.1",
   "description": "MCP server wrapper exposing all 21+ x402 Web, Network, Verification, Finance, and Token-Saver API endpoints over stdio",
   "license": "MIT",
   "author": "Nitish <https://github.com/nitish800>",

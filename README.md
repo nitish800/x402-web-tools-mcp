@@ -9,7 +9,7 @@ Repository: https://github.com/nitish800/x402-web-tools-mcp
 **Never paste your main wallet seed phrase into an MCP config.** Create a dedicated micro-spending wallet (`chmod 600` in `~/.x402-web-tools/wallet.json`) and fund it with only \$1–\$5 of USDC on Base:
 
 ```zsh
-npx -y x402-web-tools-mcp --init
+npx -y @nitish800/x402-web-tools-mcp --init
 ```
 
 *(From source in this repo: `cd mcp && npm install && npm run build && node dist/src/index.js --init`)*
@@ -20,7 +20,7 @@ Send \$1–\$5 Base USDC to the printed `0x...` address, then add to Claude Desk
 {
   "x402-web-tools": {
     "command": "npx",
-    "args": ["-y", "x402-web-tools-mcp"],
+    "args": ["-y", "@nitish800/x402-web-tools-mcp"],
     "env": {
       "X402_MAX_PER_CALL_USD": "0.05",
       "X402_MAX_SESSION_USD": "1.00"

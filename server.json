@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nitish800/x402-web-tools-mcp",
+  "title": "x402 Web Tools MCP",
+  "description": "21 pay-per-call MCP tools on Base Mainnet USDC via x402: structured HTML/Markdown/table/sitemap extraction, DNS/TLS/RDAP intel, npm/PyPI/Crates lookup, SEC EDGAR filings, EVM token & tx safety, email checks, and isolated burner-wallet spend caps.",
+  "version": "1.0.1",
+  "repository": {
+    "url": "https://github.com/nitish800/x402-web-tools-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@nitish800/x402-web-tools-mcp",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "X402_MAX_PER_CALL_USD",
+          "description": "Hard per-request USDC spend cap enforced before signing (e.g. 0.05)",
+          "isRequired": false,
+          "default": "0.05"
+        },
+        {
+          "name": "X402_MAX_SESSION_USD",
+          "description": "Cumulative session USDC spend cap enforced before signing (e.g. 1.00)",
+          "isRequired": false,
+          "default": "1.00"
+        },
+        {
+          "name": "X402_AUTO_WALLET",
+          "description": "Set to true to auto-generate a dedicated burner keystore on first startup",
+          "isRequired": false,
+          "default": "false"
+        },
+        {
+          "name": "EVM_PRIVATE_KEY",
+          "description": "Optional dedicated Base USDC private key if not using local --init burner keystore",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "X402_WALLET_PASSPHRASE",
+          "description": "Optional passphrase for AES-256-GCM encryption of the local burner keystore",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
