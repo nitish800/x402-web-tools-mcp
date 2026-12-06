@@ -1,0 +1,54 @@
+{
+  "name": "x402-web-tools-mcp",
+  "version": "1.0.0",
+  "description": "MCP server wrapper exposing all 21+ x402 Web, Network, Verification, Finance, and Token-Saver API endpoints over stdio",
+  "license": "MIT",
+  "author": "Nitish <https://github.com/nitish800>",
+  "homepage": "https://github.com/nitish800/x402-web-tools-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nitish800/x402-web-tools-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nitish800/x402-web-tools-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "base",
+    "usdc",
+    "web-extraction",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "main": "dist/src/index.js",
+  "bin": {
+    "x402-web-tools-mcp": "dist/src/index.js"
+  },
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepack": "npm run build && chmod +x dist/src/index.js",
+    "start": "node dist/src/index.js",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "viem": "^2.40.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}
