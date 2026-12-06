@@ -41,6 +41,8 @@ function loadOpenApiFixture(): string {
       "/tx-decode": { get: { summary: "Decode Base/EVM transaction", "x-payment-info": { price: { amount: "0.005" } }, parameters: [{ name: "tx", in: "query", required: true }] } },
       "/email-check": { get: { summary: "Check email deliverability", "x-payment-info": { price: { amount: "0.005" } }, parameters: [{ name: "email", in: "query", required: true }] } },
       "/github-brief": { get: { summary: "Summarize GitHub repo", "x-payment-info": { price: { amount: "0.003" } }, parameters: [{ name: "repo", in: "query", required: true }] } },
+      "/wallet-profile": { get: { summary: "Profile EVM wallet", "x-payment-info": { price: { amount: "0.003" } }, parameters: [{ name: "address", in: "query", required: true }] } },
+      "/contract-info": { get: { summary: "Inspect EVM smart contract", "x-payment-info": { price: { amount: "0.005" } }, parameters: [{ name: "address", in: "query", required: true }] } },
     },
   };
   return JSON.stringify(sampleSpec);
@@ -77,7 +79,7 @@ test("buildToolsFromOpenApi maps all live hosting/openapi.json endpoints cleanly
   const spec = JSON.parse(loadOpenApiFixture()) as OpenApiSpecDoc;
 
   const entries = buildToolsFromOpenApi(spec);
-  assert.equal(entries.length, 21);
+  assert.equal(entries.length, 23);
 
   const txTool = entries.find((e) => e.tool.name === "x402_tx_decode");
   assert.ok(txTool, "Expected x402_tx_decode tool");
@@ -169,10 +171,10 @@ test("MCP server exposes all 21 tools + wallet status and handles tool calls + 4
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
   try {
     const listed = await client.listTools();
-    assert.equal(listed.tools.length, 22);
+    assert.equal(listed.tools.length, 24);
     assert.ok(listed.tools.some((t) => t.name === toToolName("/tx-decode")));
-    assert.ok(listed.tools.some((t) => t.name === toToolName("/email-check")));
-    assert.ok(listed.tools.some((t) => t.name === toToolName("/github-brief")));
+    assert.ok(listed.tools.some((t) => t.name === toToolName("/wallet-profile")));
+    assert.ok(listed.tools.some((t) => t.name === toToolName("/contract-info")));
 
     const walletRes = await client.callTool({ name: "x402_wallet_status", arguments: {} });
     const walletPayload = parseToolText(walletRes);

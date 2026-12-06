@@ -1,8 +1,14 @@
 # x402 Web Tools MCP Server
 
-Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **21+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 Base Mainnet USDC** micropayments with client-side spending caps.
+Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **23+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 Base Mainnet USDC** micropayments with client-side spending caps.
 
-Repository: https://github.com/nitish800/x402-web-tools-mcp
+- Live API & Discovery: https://extract.hackerwalablog.in/llms.txt
+- Repository: https://github.com/nitish800/x402-web-tools-mcp
+- npm Package: `@nitish800/x402-web-tools-mcp`
+
+## Why Use This (95–99.9% LLM Token Savings)
+
+Raw web pages (~400 KB HTML), SEC EDGAR facts (~20 MB), npm packuments (~2 MB), OpenAPI specs, and smart contract ABIs (~200 KB) burn **25,000–500,000 input tokens (\$0.05–\$1.00+)** per LLM prompt. Calling these x402 tools costs **\$0.001–\$0.010 USDC** (only settled on `200 OK`) and returns ~200–1,200 clean structured tokens — plus capabilities sandboxed agents lack (`DNS`/`TLS`/`RDAP`, `Base/EVM` balances & contracts, pre-pay `x402-verify`).
 
 ## Quick Setup (Recommended: Isolated Burner Wallet)
 
@@ -11,8 +17,6 @@ Repository: https://github.com/nitish800/x402-web-tools-mcp
 ```zsh
 npx -y @nitish800/x402-web-tools-mcp --init
 ```
-
-*(From source in this repo: `cd mcp && npm install && npm run build && node dist/src/index.js --init`)*
 
 Send \$1–\$5 Base USDC to the printed `0x...` address, then add to Claude Desktop / Cursor / Antigravity `mcpServers`:
 
@@ -29,14 +33,48 @@ Send \$1–\$5 Base USDC to the printed `0x...` address, then add to Claude Desk
 }
 ```
 
-## Alternative Connection Modes
+## Framework Copy-Paste Recipes (5 Lines)
 
-- **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` in `env`, then ask your agent to call `x402_wallet_status` to get the deposit address.
-- **No-key browser OAuth wallet:** If you already run Coinbase `@coinbase/payments-mcp`, point your agent directly at `https://extract.hackerwalablog.in/llms.txt` and `/.well-known/x402` — no separate stdio MCP needed.
+### 1. `@x402/fetch` (Node / TypeScript)
+```ts
+import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { registerExactEvmScheme } from "@x402/evm/exact/client";
+const client = registerExactEvmScheme(new x402Client(), { signer: account });
+const fetchWithPay = wrapFetchWithPayment(fetch, client);
+const res = await fetchWithPay("https://extract.hackerwalablog.in/read?url=https://github.com").then(r => r.json());
+```
+
+### 2. Vercel AI SDK (`ai`)
+```ts
+import { tool } from "ai";
+import { z } from "zod";
+export const secBrief = tool({
+  description: "Condense SEC 10-K/10-Q/8-K filings (99.9% fewer tokens for $0.01)",
+  parameters: z.object({ ticker: z.string() }),
+  execute: ({ ticker }) => fetchWithPay(`https://extract.hackerwalablog.in/sec-filing?ticker=${ticker}`).then(r => r.json()),
+});
+```
+
+### 3. LangChain (`@langchain/core/tools`)
+```ts
+import { DynamicStructuredTool } from "@langchain/core/tools";
+import { z } from "zod";
+export const walletProfile = new DynamicStructuredTool({
+  name: "evm_wallet_profile",
+  description: "Check Base/EVM ETH, USDC, WETH balances, tx nonce & GoPlus safety ($0.003)",
+  schema: z.object({ address: z.string(), chain: z.string().default("base") }),
+  func: ({ address, chain }) => fetchWithPay(`https://extract.hackerwalablog.in/wallet-profile?address=${address}&chain=${chain}`).then(r => r.text()),
+});
+```
+
+### 4. Coinbase Payments MCP (`@coinbase/payments-mcp`)
+Already using Coinbase's OAuth wallet MCP? Just install `@coinbase/payments-mcp` and point your agent directly to `https://extract.hackerwalablog.in/llms.txt` or `https://extract.hackerwalablog.in/.well-known/x402` — no local private key needed.
+
+## Alternative Connection Modes & Guardrails
+
+- **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` in `env`, then call `x402_wallet_status` for the deposit address.
 - **Developer / CI hot key:** Set `EVM_PRIVATE_KEY` (or `BUYER_PRIVATE_KEY`) in `env` using a dedicated spending key.
-- **Read-only discovery mode:** Omit all wallet config; agents still see all 21 tool schemas and inspect exact HTTP `402` pricing requirements without spending funds.
-
-## Environment Variables & Guardrails
+- **Read-only discovery mode:** Omit all wallet config; agents still see all 23+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
 
 | Variable | Default | Purpose |
 |---|---|---|
