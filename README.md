@@ -1,6 +1,6 @@
 # x402 Web Tools MCP Server
 
-Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **23+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 Base Mainnet USDC** micropayments with client-side spending caps.
+Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **24+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 Base Mainnet USDC** micropayments with client-side spending caps.
 
 - Live API & Discovery: https://extract.hackerwalablog.in/llms.txt
 - Repository: https://github.com/nitish800/x402-web-tools-mcp
@@ -26,8 +26,8 @@ Send \$1–\$5 Base USDC to the printed `0x...` address, then add to Claude Desk
     "command": "npx",
     "args": ["-y", "@nitish800/x402-web-tools-mcp"],
     "env": {
-      "X402_MAX_PER_CALL_USD": "0.05",
-      "X402_MAX_SESSION_USD": "1.00"
+      "X402_MAX_PER_CALL_USD": "0.50",
+      "X402_MAX_SESSION_USD": "2.00"
     }
   }
 }
@@ -74,12 +74,12 @@ Already using Coinbase's OAuth wallet MCP? Just install `@coinbase/payments-mcp`
 
 - **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` in `env`, then call `x402_wallet_status` for the deposit address.
 - **Developer / CI hot key:** Set `EVM_PRIVATE_KEY` (or `BUYER_PRIVATE_KEY`) in `env` using a dedicated spending key.
-- **Read-only discovery mode:** Omit all wallet config; agents still see all 23+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
+- **Read-only discovery mode:** Omit all wallet config; agents still see all 24+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `X402_MAX_PER_CALL_USD` | `0.05` | Hard per-request cap enforced before signing |
-| `X402_MAX_SESSION_USD` | `1.00` | Cumulative session spend cap enforced before signing |
+| `X402_MAX_PER_CALL_USD` | `0.50` | Hard per-request cap enforced before signing |
+| `X402_MAX_SESSION_USD` | `2.00` | Cumulative session spend cap enforced before signing |
 | `X402_WALLET_FILE` | `~/.x402-web-tools/wallet.json` | Custom keystore path |
 | `X402_WALLET_PASSPHRASE` | unset | Enables AES-256-GCM encryption for the burner file |
 | `X402_AUTO_WALLET` | `false` | Auto-generate burner wallet on startup if missing |

@@ -52,8 +52,8 @@ const DEFAULT_BASE_URL = "https://extract.hackerwalablog.in";
 const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const BASE_RPC = "https://mainnet.base.org";
 const CACHE_TTL_MS = 10 * 60_000;
-const DEFAULT_MAX_PER_CALL_USD = "0.05";
-const DEFAULT_MAX_SESSION_USD = "1.00";
+const DEFAULT_MAX_PER_CALL_USD = "0.50";
+const DEFAULT_MAX_SESSION_USD = "2.00";
 
 export function toToolName(routePath: string): string {
   return `x402_${routePath.replace(/^\/+/, "").replace(/[^a-zA-Z0-9]+/g, "_")}`;
@@ -215,7 +215,7 @@ export function createMcpServer(options?: {
   };
 
   const server = new Server(
-    { name: "x402-web-tools-mcp", version: "1.0.2" },
+    { name: "x402-web-tools-mcp", version: "1.0.3" },
     { capabilities: { tools: {} } }
   );
 

@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nitish800/x402-web-tools-mcp",
   "title": "x402 Web Tools MCP",
-  "description": "23 pay-per-call x402 tools (Base USDC): web extract, DNS/TLS/RDAP, SEC, EVM & spend caps.",
-  "version": "1.0.2",
+  "description": "24 pay-per-call x402 tools (Base USDC): web extract, DNS/TLS/RDAP, SEC, EVM & spend caps.",
+  "version": "1.0.3",
   "repository": {
     "url": "https://github.com/nitish800/x402-web-tools-mcp",
     "source": "github"
@@ -12,22 +12,22 @@
     {
       "registryType": "npm",
       "identifier": "@nitish800/x402-web-tools-mcp",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "X402_MAX_PER_CALL_USD",
-          "description": "Hard per-request USDC spend cap enforced before signing (e.g. 0.05)",
+          "description": "Hard per-request USDC spend cap enforced before signing (e.g. 0.50)",
           "isRequired": false,
-          "default": "0.05"
+          "default": "0.50"
         },
         {
           "name": "X402_MAX_SESSION_USD",
-          "description": "Cumulative session USDC spend cap enforced before signing (e.g. 1.00)",
+          "description": "Cumulative session USDC spend cap enforced before signing (e.g. 2.00)",
           "isRequired": false,
-          "default": "1.00"
+          "default": "2.00"
         },
         {
           "name": "X402_AUTO_WALLET",
