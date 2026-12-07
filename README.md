@@ -1,6 +1,6 @@
 # x402 Web Tools MCP Server
 
-Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **24+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 Base Mainnet USDC** micropayments with client-side spending caps.
+Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **24+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 multi-network micropayments** (**Base, Arbitrum, Polygon, Avalanche `USDC` & Solana `USDC`/`USDT`**) with client-side spending caps.
 
 - Live API & Discovery: https://extract.hackerwalablog.in/llms.txt
 - Repository: https://github.com/nitish800/x402-web-tools-mcp
@@ -12,13 +12,15 @@ Raw web pages (~400 KB HTML), SEC EDGAR facts (~20 MB), npm packuments (~2 MB), 
 
 ## Quick Setup (Recommended: Isolated Burner Wallet)
 
-**Never paste your main wallet seed phrase into an MCP config.** Create a dedicated micro-spending wallet (`chmod 600` in `~/.x402-web-tools/wallet.json`) and fund it with only \$1–\$5 of USDC on Base:
+**Never paste your main wallet seed phrase into an MCP config.** Create a dedicated micro-spending wallet (`chmod 600` in `~/.x402-web-tools/wallet.json`) and fund it with only \$1–\$5 of USDC (or pass `--solana` for a Solana `USDC`/`USDT` burner wallet too):
 
 ```zsh
 npx -y @nitish800/x402-web-tools-mcp --init
+# Optional: also create a Solana burner wallet
+npx -y @nitish800/x402-web-tools-mcp --init --solana
 ```
 
-Send \$1–\$5 Base USDC to the printed `0x...` address, then add to Claude Desktop / Cursor / Antigravity `mcpServers`:
+Send \$1–\$5 USDC on Base/Arbitrum/Polygon/Avalanche to the printed `0x...` address (or Solana `USDC`/`USDT` to the printed Solana address), then add to Claude Desktop / Cursor / Antigravity `mcpServers`:
 
 ```json
 {
@@ -72,16 +74,22 @@ Already using Coinbase's OAuth wallet MCP? Just install `@coinbase/payments-mcp`
 
 ## Alternative Connection Modes & Guardrails
 
-- **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` in `env`, then call `x402_wallet_status` for the deposit address.
-- **Developer / CI hot key:** Set `EVM_PRIVATE_KEY` (or `BUYER_PRIVATE_KEY`) in `env` using a dedicated spending key.
+- **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` (and optionally `"X402_AUTO_SOLANA_WALLET": "true"`) in `env`, then call `x402_wallet_status` for deposit addresses & multi-chain balances.
+- **Developer / CI hot key:** Set `EVM_PRIVATE_KEY` and/or `SOLANA_PRIVATE_KEY` in `env` using dedicated spending keys.
+- **Choose chain/coin:** Set `X402_PREFERRED_NETWORK` (`base`, `arbitrum`, `polygon`, `avalanche`, `solana`) and `X402_PREFERRED_COIN` (`USDC` or `USDT`).
 - **Read-only discovery mode:** Omit all wallet config; agents still see all 24+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `X402_MAX_PER_CALL_USD` | `0.50` | Hard per-request cap enforced before signing |
 | `X402_MAX_SESSION_USD` | `2.00` | Cumulative session spend cap enforced before signing |
-| `X402_WALLET_FILE` | `~/.x402-web-tools/wallet.json` | Custom keystore path |
-| `X402_WALLET_PASSPHRASE` | unset | Enables AES-256-GCM encryption for the burner file |
-| `X402_AUTO_WALLET` | `false` | Auto-generate burner wallet on startup if missing |
+| `X402_PREFERRED_NETWORK` | unset | Preferred network (`base`, `arbitrum`, `polygon`, `avalanche`, `solana`, or CAIP-2 ID) |
+| `X402_PREFERRED_COIN` | unset | Preferred stablecoin (`USDC` or `USDT`) |
+| `X402_WALLET_FILE` | `~/.x402-web-tools/wallet.json` | Custom EVM keystore path |
+| `X402_SOLANA_WALLET_FILE` | `~/.x402-web-tools/solana-wallet.json` | Custom Solana keystore path |
+| `X402_WALLET_PASSPHRASE` | unset | Enables AES-256-GCM encryption for burner files |
+| `X402_AUTO_WALLET` | `false` | Auto-generate EVM burner wallet on startup if missing |
+| `X402_AUTO_SOLANA_WALLET` | `false` | Auto-generate Solana burner wallet on startup if missing |
 | `EVM_PRIVATE_KEY` | unset | Dedicated `0x` hex spending key (alias: `BUYER_PRIVATE_KEY`) |
+| `SOLANA_PRIVATE_KEY` | unset | Dedicated base58 or JSON-array Solana secret key (alias: `BUYER_SOLANA_PRIVATE_KEY`) |
 | `X402_API_BASE_URL` | `https://extract.hackerwalablog.in` | Override target x402 API base URL |

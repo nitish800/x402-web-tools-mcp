@@ -12,7 +12,12 @@ import {
   toToolName,
   type OpenApiSpecDoc,
 } from "../src/index.js";
-import { initBurnerWallet, loadWalletSigner } from "../src/wallet.js";
+import {
+  initBurnerWallet,
+  initSolanaBurnerWallet,
+  loadSolanaWalletSigner,
+  loadWalletSigner,
+} from "../src/wallet.js";
 
 const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
@@ -142,7 +147,7 @@ test("initBurnerWallet creates isolated keystore (plaintext & encrypted) and loa
   }
 });
 
-test("MCP server exposes all 21 tools + wallet status and handles tool calls + 402 guidance", async () => {
+test("MCP server exposes all 24 tools + wallet status and handles tool calls + 402 guidance", async () => {
   const openApiText = loadOpenApiFixture();
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "x402-mcp-unconfigured-"));
 
@@ -282,5 +287,240 @@ test("MCP server enforces per-call and cumulative session spend caps before sign
     assert.match(errPayload.error, /session budget/i);
   } finally {
     await client.close();
+  }
+});
+
+test("Solana burner wallet and multi-network EVM preference selection work in MCP", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "x402-mcp-sol-"));
+  try {
+    const solFile = path.join(tmpDir, "solana-wallet.json");
+    const solInit = await initSolanaBurnerWallet({
+      X402_SOLANA_WALLET_FILE: solFile,
+      X402_WALLET_PASSPHRASE: "sol-secret-passphrase",
+    });
+    assert.equal(solInit.created, true);
+    assert.equal(solInit.encrypted, true);
+    assert.match(solInit.address, /^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+
+    const solLoaded = await loadSolanaWalletSigner({
+      X402_SOLANA_WALLET_FILE: solFile,
+      X402_WALLET_PASSPHRASE: "sol-secret-passphrase",
+    });
+    assert.equal(solLoaded.signer?.address, solInit.address);
+    assert.equal(solLoaded.source, "burner_file");
+
+    // Verify JSON 32-byte key format also loads cleanly
+    const jsonKey = JSON.stringify(new Array(32).fill(9));
+    const solFromJson = await loadSolanaWalletSigner({ SOLANA_PRIVATE_KEY: jsonKey });
+    assert.equal(solFromJson.source, "env_private_key");
+    assert.ok(solFromJson.signer?.address);
+
+    // Verify preferred network (polygon) selects Polygon option from multi-network 402
+    const openApiText = loadOpenApiFixture();
+    const buyerKey = generatePrivateKey();
+    let paidNetworkFromHeader = "";
+
+    const multiNetFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/openapi.json")) {
+        return new Response(openApiText, {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      const headers =
+        input instanceof Request ? input.headers : new Headers(init?.headers);
+      const sig = headers.get("payment-signature");
+      if (sig) {
+        const decodedSig = JSON.parse(Buffer.from(sig, "base64").toString("utf8")) as {
+          accepted: { network: string };
+        };
+        paidNetworkFromHeader = decodedSig.accepted.network;
+        const receipt = Buffer.from(
+          JSON.stringify({
+            success: true,
+            transaction: "0x" + "ab".repeat(32),
+            network: paidNetworkFromHeader,
+          }),
+          "utf8"
+        ).toString("base64");
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "content-type": "application/json", "payment-response": receipt },
+        });
+      }
+
+      const paymentRequired = {
+        x402Version: 2,
+        accepts: [
+          {
+            scheme: "exact",
+            network: "eip155:8453",
+            asset: BASE_USDC,
+            amount: "1000",
+            payTo: "0x1111111111111111111111111111111111111111",
+            maxTimeoutSeconds: 60,
+            extra: { name: "USD Coin", version: "2" },
+          },
+          {
+            scheme: "exact",
+            network: "eip155:137",
+            asset: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+            amount: "1000",
+            payTo: "0x1111111111111111111111111111111111111111",
+            maxTimeoutSeconds: 60,
+            extra: { name: "USD Coin", version: "2" },
+          },
+        ],
+      };
+      return new Response(JSON.stringify({ error: "Payment Required" }), {
+        status: 402,
+        headers: {
+          "payment-required": Buffer.from(JSON.stringify(paymentRequired), "utf8").toString("base64"),
+        },
+      });
+    };
+
+    const { server } = createMcpServer({
+      baseUrl: "https://extract.hackerwalablog.in",
+      fetchFn: multiNetFetch,
+      env: {
+        EVM_PRIVATE_KEY: buyerKey,
+        X402_SOLANA_WALLET_FILE: solFile,
+        X402_WALLET_PASSPHRASE: "sol-secret-passphrase",
+        X402_PREFERRED_NETWORK: "polygon",
+      },
+    });
+
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: "multi-net-client", version: "1.0.0" }, { capabilities: {} });
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+    try {
+      const statusRes = await client.callTool({ name: "x402_wallet_status", arguments: {} });
+      const status = parseToolText(statusRes) as {
+        buyerAddress: string;
+        solanaAddress: string;
+        network: string;
+      };
+      assert.match(status.buyerAddress, /^0x[0-9a-fA-F]{40}$/);
+      assert.equal(status.solanaAddress, solInit.address);
+      assert.equal(status.network, "eip155:137");
+
+      const callRes = await client.callTool({
+        name: "x402_dns",
+        arguments: { domain: "example.com" },
+      });
+      assert.equal(callRes.isError ?? false, false);
+      assert.equal(paidNetworkFromHeader, "eip155:137");
+      const paid = parseToolText(callRes) as {
+        paymentSettled: { network: string; explorerUrl: string };
+      };
+      assert.equal(paid.paymentSettled.network, "eip155:137");
+      assert.match(paid.paymentSettled.explorerUrl, /^https:\/\/polygonscan\.com\/tx\//);
+    } finally {
+      await client.close();
+    }
+
+    // Also verify real Solana SPL transaction signing & Solscan receipt end-to-end in MCP
+    let solPayloadPresent = false;
+    const solFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/openapi.json")) {
+        return new Response(openApiText, {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      const headers =
+        input instanceof Request ? input.headers : new Headers(init?.headers);
+      const sig = headers.get("payment-signature");
+      if (sig) {
+        const decodedSig = JSON.parse(Buffer.from(sig, "base64").toString("utf8")) as {
+          accepted: { network: string; asset: string };
+          payload: { transaction?: string };
+        };
+        solPayloadPresent =
+          decodedSig.accepted.network === "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp" &&
+          decodedSig.accepted.asset === "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" &&
+          typeof decodedSig.payload?.transaction === "string" &&
+          decodedSig.payload.transaction.length > 20;
+        const receipt = Buffer.from(
+          JSON.stringify({
+            success: true,
+            transaction: "5mockSolanaTxSignature111111111111111111111111",
+            network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          }),
+          "utf8"
+        ).toString("base64");
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "content-type": "application/json", "payment-response": receipt },
+        });
+      }
+
+      const paymentRequired = {
+        x402Version: 2,
+        accepts: [
+          {
+            scheme: "exact",
+            network: "eip155:8453",
+            asset: BASE_USDC,
+            amount: "1000",
+            payTo: "0x1111111111111111111111111111111111111111",
+            maxTimeoutSeconds: 60,
+            extra: { name: "USD Coin", version: "2" },
+          },
+          {
+            scheme: "exact",
+            network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+            asset: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            amount: "1000",
+            payTo: "FCCp9qJHfwGCgHRSz8YebKFVfVHz4Xe5yg3MazDiwBuC",
+            maxTimeoutSeconds: 60,
+            extra: {
+              feePayer: "FAC42xNoVBZctsRJqwNcRZnXCwmGZvfHcZLD7hQPXuwu",
+              recentBlockhash: "11111111111111111111111111111111",
+            },
+          },
+        ],
+      };
+      return new Response(JSON.stringify({ error: "Payment Required" }), {
+        status: 402,
+        headers: {
+          "payment-required": Buffer.from(JSON.stringify(paymentRequired), "utf8").toString("base64"),
+        },
+      });
+    };
+
+    const { server: solServer } = createMcpServer({
+      baseUrl: "https://extract.hackerwalablog.in",
+      fetchFn: solFetch,
+      env: {
+        X402_SOLANA_WALLET_FILE: solFile,
+        X402_WALLET_PASSPHRASE: "sol-secret-passphrase",
+        X402_PREFERRED_NETWORK: "solana",
+        X402_PREFERRED_COIN: "USDT",
+      },
+    });
+    const [solClientTransport, solServerTransport] = InMemoryTransport.createLinkedPair();
+    const solClient = new Client({ name: "sol-client", version: "1.0.0" }, { capabilities: {} });
+    await Promise.all([solServer.connect(solServerTransport), solClient.connect(solClientTransport)]);
+    try {
+      const solCallRes = await solClient.callTool({
+        name: "x402_dns",
+        arguments: { domain: "example.com" },
+      });
+      assert.equal(solCallRes.isError ?? false, false);
+      assert.equal(solPayloadPresent, true, "Expected real signed Solana USDT transaction payload");
+      const solPaid = parseToolText(solCallRes) as {
+        paymentSettled: { network: string; explorerUrl: string };
+      };
+      assert.equal(solPaid.paymentSettled.network, "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp");
+      assert.match(solPaid.paymentSettled.explorerUrl, /^https:\/\/solscan\.io\/tx\//);
+    } finally {
+      await solClient.close();
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

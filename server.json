@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nitish800/x402-web-tools-mcp",
   "title": "x402 Web Tools MCP",
-  "description": "24 pay-per-call x402 tools (Base USDC): web extract, DNS/TLS/RDAP, SEC, EVM & spend caps.",
-  "version": "1.0.3",
+  "description": "24 pay-per-call x402 tools (Base/Arb/Poly/Avax/Solana USDC/USDT) with spend caps.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/nitish800/x402-web-tools-mcp",
     "source": "github"
@@ -12,38 +12,60 @@
     {
       "registryType": "npm",
       "identifier": "@nitish800/x402-web-tools-mcp",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "X402_MAX_PER_CALL_USD",
-          "description": "Hard per-request USDC spend cap enforced before signing (e.g. 0.50)",
+          "description": "Hard per-request USD spend cap enforced before signing (e.g. 0.50)",
           "isRequired": false,
           "default": "0.50"
         },
         {
           "name": "X402_MAX_SESSION_USD",
-          "description": "Cumulative session USDC spend cap enforced before signing (e.g. 2.00)",
+          "description": "Cumulative session USD spend cap enforced before signing (e.g. 2.00)",
           "isRequired": false,
           "default": "2.00"
         },
         {
+          "name": "X402_PREFERRED_NETWORK",
+          "description": "Preferred payment network (base, arbitrum, polygon, avalanche, solana, or CAIP-2 ID)",
+          "isRequired": false
+        },
+        {
+          "name": "X402_PREFERRED_COIN",
+          "description": "Preferred stablecoin ticker (USDC or USDT)",
+          "isRequired": false
+        },
+        {
           "name": "X402_AUTO_WALLET",
-          "description": "Set to true to auto-generate a dedicated burner keystore on first startup",
+          "description": "Set to true to auto-generate an isolated EVM burner keystore on first startup",
+          "isRequired": false,
+          "default": "false"
+        },
+        {
+          "name": "X402_AUTO_SOLANA_WALLET",
+          "description": "Set to true to auto-generate an isolated Solana burner keystore on first startup",
           "isRequired": false,
           "default": "false"
         },
         {
           "name": "EVM_PRIVATE_KEY",
-          "description": "Optional dedicated Base USDC private key if not using local --init burner keystore",
+          "description": "Optional dedicated EVM private key if not using local --init burner keystore",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SOLANA_PRIVATE_KEY",
+          "description": "Optional dedicated Solana base58/JSON secret key if not using --init --solana",
           "isRequired": false,
           "isSecret": true
         },
         {
           "name": "X402_WALLET_PASSPHRASE",
-          "description": "Optional passphrase for AES-256-GCM encryption of the local burner keystore",
+          "description": "Optional passphrase for AES-256-GCM encryption of local burner keystores",
           "isRequired": false,
           "isSecret": true
         }
