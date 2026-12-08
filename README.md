@@ -1,6 +1,6 @@
 # x402 Web Tools MCP Server
 
-Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **24+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 multi-network micropayments** (**Base, Arbitrum, Polygon, Avalanche `USDC` & Solana `USDC`/`USDT`**) with client-side spending caps.
+Standalone Model Context Protocol (`stdio`) wrapper that dynamically discovers all **25+ endpoints** from `https://extract.hackerwalablog.in/openapi.json` (plus any future endpoints added to the API) and handles **x402 v2 multi-network micropayments** (**Base, Arbitrum, Polygon, Avalanche `USDC` & Solana `USDC`/`USDT`**) with client-side spending caps.
 
 - Live API & Discovery: https://extract.hackerwalablog.in/llms.txt
 - Repository: https://github.com/nitish800/x402-web-tools-mcp
@@ -77,7 +77,7 @@ Already using Coinbase's OAuth wallet MCP? Just install `@coinbase/payments-mcp`
 - **Auto-create burner on first launch:** Set `"X402_AUTO_WALLET": "true"` (and optionally `"X402_AUTO_SOLANA_WALLET": "true"`) in `env`, then call `x402_wallet_status` for deposit addresses & multi-chain balances.
 - **Developer / CI hot key:** Set `EVM_PRIVATE_KEY` and/or `SOLANA_PRIVATE_KEY` in `env` using dedicated spending keys.
 - **Choose chain/coin:** Set `X402_PREFERRED_NETWORK` (`base`, `arbitrum`, `polygon`, `avalanche`, `solana`) and `X402_PREFERRED_COIN` (`USDC` or `USDT`).
-- **Read-only discovery mode:** Omit all wallet config; agents still see all 24+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
+- **Read-only discovery mode:** Omit all wallet config; agents still see all 25+ tool schemas and exact HTTP `402` pricing requirements without spending funds.
 
 | Variable | Default | Purpose |
 |---|---|---|

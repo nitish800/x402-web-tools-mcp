@@ -381,7 +381,7 @@ export function createMcpServer(options?: {
   };
 
   const server = new Server(
-    { name: "x402-web-tools-mcp", version: "1.1.0" },
+    { name: "x402-web-tools-mcp", version: "1.1.1" },
     { capabilities: { tools: {} } }
   );
 

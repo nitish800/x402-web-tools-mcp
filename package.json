@@ -1,8 +1,8 @@
 {
   "name": "@nitish800/x402-web-tools-mcp",
   "mcpName": "io.github.nitish800/x402-web-tools-mcp",
-  "version": "1.1.0",
-  "description": "MCP server wrapper exposing all 24+ x402 Web, Network, Verification, Finance, and Token-Saver API endpoints over stdio with multi-network EVM & Solana payments",
+  "version": "1.1.1",
+  "description": "MCP server wrapper exposing all 25+ x402 Web, Network, Verification, Finance, and Token-Saver API endpoints over stdio with multi-network EVM & Solana payments",
   "license": "MIT",
   "author": "Nitish <https://github.com/nitish800>",
   "homepage": "https://github.com/nitish800/x402-web-tools-mcp#readme",

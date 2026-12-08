@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nitish800/x402-web-tools-mcp",
   "title": "x402 Web Tools MCP",
-  "description": "24 pay-per-call x402 tools (Base/Arb/Poly/Avax/Solana USDC/USDT) with spend caps.",
-  "version": "1.1.0",
+  "description": "25 pay-per-call x402 tools (Base/Arb/Poly/Avax/Solana USDC/USDT) with spend caps.",
+  "version": "1.1.1",
   "repository": {
     "url": "https://github.com/nitish800/x402-web-tools-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "@nitish800/x402-web-tools-mcp",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "transport": {
         "type": "stdio"
       },

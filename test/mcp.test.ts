@@ -49,6 +49,7 @@ function loadOpenApiFixture(): string {
       "/wallet-profile": { get: { summary: "Profile EVM wallet", "x-payment-info": { price: { amount: "0.003" } }, parameters: [{ name: "address", in: "query", required: true }] } },
       "/contract-info": { get: { summary: "Inspect EVM smart contract", "x-payment-info": { price: { amount: "0.005" } }, parameters: [{ name: "address", in: "query", required: true }] } },
       "/domain-report": { get: { summary: "Executive domain due-diligence report", "x-payment-info": { price: { amount: "0.500" } }, parameters: [{ name: "domain", in: "query", required: false }] } },
+      "/token-verdict": { get: { summary: "Base & Solana token verdict", "x-payment-info": { price: { amount: "0.020" } }, parameters: [{ name: "address", in: "query", required: true }] } },
     },
   };
   return JSON.stringify(sampleSpec);
@@ -85,7 +86,7 @@ test("buildToolsFromOpenApi maps all live hosting/openapi.json endpoints cleanly
   const spec = JSON.parse(loadOpenApiFixture()) as OpenApiSpecDoc;
 
   const entries = buildToolsFromOpenApi(spec);
-  assert.equal(entries.length, 24);
+  assert.equal(entries.length, 25);
 
   const txTool = entries.find((e) => e.tool.name === "x402_tx_decode");
   assert.ok(txTool, "Expected x402_tx_decode tool");
@@ -147,7 +148,7 @@ test("initBurnerWallet creates isolated keystore (plaintext & encrypted) and loa
   }
 });
 
-test("MCP server exposes all 24 tools + wallet status and handles tool calls + 402 guidance", async () => {
+test("MCP server exposes all 25 tools + wallet status and handles tool calls + 402 guidance", async () => {
   const openApiText = loadOpenApiFixture();
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "x402-mcp-unconfigured-"));
 
@@ -177,11 +178,12 @@ test("MCP server exposes all 24 tools + wallet status and handles tool calls + 4
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
   try {
     const listed = await client.listTools();
-    assert.equal(listed.tools.length, 25);
+    assert.equal(listed.tools.length, 26);
     assert.ok(listed.tools.some((t) => t.name === toToolName("/tx-decode")));
     assert.ok(listed.tools.some((t) => t.name === toToolName("/wallet-profile")));
     assert.ok(listed.tools.some((t) => t.name === toToolName("/contract-info")));
     assert.ok(listed.tools.some((t) => t.name === toToolName("/domain-report")));
+    assert.ok(listed.tools.some((t) => t.name === toToolName("/token-verdict")));
 
     const walletRes = await client.callTool({ name: "x402_wallet_status", arguments: {} });
     const walletPayload = parseToolText(walletRes);
